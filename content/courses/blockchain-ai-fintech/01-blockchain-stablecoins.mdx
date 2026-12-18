@@ -1,0 +1,62 @@
+---
+title: "分散式帳本、CBDC 與穩定幣運作原理"
+description: "拆解跨境匯款的 SWIFT 痛點、穩定幣如何維持 1:1 錨定，以及各國央行研發 CBDC 的策略考量。"
+order: 1
+---
+
+## 為什麼跨境匯款這麼慢又這麼貴？
+
+傳統跨國匯款依賴 **SWIFT** 訊息網路與 **代理行（Correspondent Banking）** 制度。一筆從台北匯到巴西的款項，可能要經過 3～4 家中間銀行層層轉帳、人工合規審查與跨時區對帳，往往耗時 2～5 個工作天並產生高額電報費與匯差。
+
+**區塊鏈（分散式帳本技術 DLT）** 讓全球參與者共用同一套「交易即結算」的帳本，把原本「各自記帳、事後對帳」的模式，轉變成「共識即生效」。
+
+## 穩定幣（Stablecoin）的三種錨定機制
+
+加密貨幣價格波動劇烈，無法直接作為日常支付工具；**穩定幣**透過錨定美元或法幣資產，成為鏈上金融（DeFi）與跨境結算的重要橋樑：
+
+1. **法幣儲備型（如 USDC、PYUSD）**：發行商在銀行託管等值美元現金或美國短期國債，每發行 1 枚穩定幣就對應 1 美元儲備。
+2. **加密資產超額抵押型（如 DAI）**：透過智能合約鎖定超額（例如 150%）的以太幣作為抵押品，若幣價下跌則觸發自動清算。
+3. **演算法型**：嘗試僅靠供需機制調整發行量（歷史上的 Terra/UST 崩盤已證明在極端市場下存在死亡螺旋風險）。
+
+<Callout type="warning" title="穩定幣與 CBDC 不是同一件事">
+
+**穩定幣** 由民間機構發行，屬於機構負債（需關注儲備透明度與兌付風險）；**CBDC（央行數位貨幣）** 則是中央銀行的直接負債，具備與現金同等級的法償效力。
+
+</Callout>
+
+## 批發型 CBDC vs. 零售型 CBDC
+
+| 維度 | 批發型 CBDC（Wholesale） | 零售型 CBDC（Retail） |
+| :--- | :--- | :--- |
+| **使用對象** | 商業銀行與金融機構之間 | 一般社會大眾與企業 |
+| **主要用途** | 跨行大額清算、證券交割（DvP）、跨境銀行間結算（PvP） | 日常小額支付、離線交易、政府普發補助 |
+| **對現有銀行衝擊** | 較低，屬於金融基礎設施升級 | 較高，需防範「金融脫媒」（民眾將銀行存款全數轉為 CBDC） |
+
+## 簡易智能合約狀態轉移邏輯（概念示意）
+
+在跨境貿易的條件式支付（Programmable Money）中，貨運確認後自動撥款給供應商：
+
+```solidity
+// 簡化概念範例：條件式託管結算（Escrow）
+function releasePayment(bytes32 shipmentId) external {
+    Escrow storage deal = escrows[shipmentId];
+    require(msg.sender == deal.oracleVerifier, "Only logistics oracle can confirm");
+    require(!deal.settled, "Already settled");
+
+    deal.settled = true;
+    stablecoin.transfer(deal.supplier, deal.amount);
+}
+```
+
+<Quiz
+  id="bc-q1"
+  question="為什麼各國央行在評估「零售型 CBDC」時，通常會討論設定「個人錢包持有上限」或「不計息」？"
+  options={[
+    "為了讓手機儲存空間不要爆滿",
+    "防止民眾在恐慌時將商業銀行存款大量轉出至 CBDC，造成銀行擠兌與「金融脫媒」風險",
+    "因為區塊鏈技術不支援計算利息",
+    "為了強迫所有人改用信用卡"
+  ]}
+  correctIndex={1}
+  explanation="若零售型 CBDC 無限制且有利息，危機發生時民眾可能瞬間把商業銀行存款全轉成無風險的央行數位貨幣，削弱商業銀行的放款中介功能。"
+/>

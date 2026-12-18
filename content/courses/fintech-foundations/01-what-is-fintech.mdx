@@ -1,0 +1,78 @@
+---
+title: "什麼是金融科技（FinTech）？ABCD 四大技術支柱"
+description: "從金融危機後的信任重構出發，拆解 AI、區塊鏈、雲端運算與大數據如何重塑現代金融服務。"
+order: 1
+---
+
+## 為什麼我們需要金融科技？
+
+**金融科技（FinTech, Financial Technology）** 並不只是「把銀行 App 做好看」，它的本質是運用數位技術來降低金融交易中的**資訊不對稱**與**摩擦成本**，讓「支付、借貸、投資、保險」變得更即時、更普惠。
+
+<Callout type="info" title="核心觀察：金融服務的本質從來沒變">
+
+無論科技如何演進，金融的核心永遠圍繞著三件事：**跨時間配置資源（存貸與投資）、跨空間轉移價值（支付與匯兌）、以及管理風險（保險與避險）**。FinTech 改變的是「交付這些服務的管道與效率」。
+
+</Callout>
+
+## FinTech 的四大技術支柱：ABCD 模型
+
+業界常以 **ABCD** 概括推動金融創新的四項底層技術：
+
+| 代號 | 技術領域 | 金融核心應用場景 | 解決的痛點 |
+| :--- | :--- | :--- | :--- |
+| **A** | **AI（人工智慧）** | 智慧客服、反洗錢偵測、信用評分、智能投顧 | 減少人工審核成本，提升異常交易辨識準確率 |
+| **B** | **Blockchain（區塊鏈）** | 跨境匯款、穩定幣結算、資產代幣化（RWA） | 消除繁瑣的中介對帳流程，實現近乎即時的不可竄改帳本 |
+| **C** | **Cloud（雲端運算）** | 純網銀核心系統、彈性擴容交易引擎 | 擺脫老舊大型主機（Mainframe）限制，應對雙 11 等流量高峰 |
+| **D** | **Big Data（大數據）** | 替代性資料授信、個人化保費定價 | 讓缺乏傳統聯徵紀錄的「信用小白」也能獲得合理金融評估 |
+
+## 從 Bank 1.0 到 Bank 4.0 的演進
+
+1. **Bank 1.0**：以實體分行為中心，所有交易必須臨櫃辦理。
+2. **Bank 2.0**：ATM 與網路銀行普及，服務突破營業時間限制。
+3. **Bank 3.0**：行動裝置與 App 成為主戰場，金融與生活場景開始結合。
+4. **Bank 4.0（嵌入式金融 Embedded Finance）**：銀行變成「無所不在的基礎設施」。當你在叫車 App 下車自動扣款、在電商結帳直接申請先買後付（BNPL），這都是無感嵌入的金融服務。
+
+## 程式視角：嵌入式金融的簡易交易事件模型
+
+在現代微服務架構中，一筆嵌入式支付通常會以結構化的事件（Event）在系統間傳遞，確保帳務可追蹤且具備冪等性（Idempotency）：
+
+```typescript
+interface EmbeddedPaymentEvent {
+  eventId: string;
+  idempotencyKey: string; // 防止網路重試導致重複扣款
+  merchantId: string;
+  amountMinorUnits: number; // 以最小貨幣單位（如「分」）儲存，避免浮點數誤差
+  currency: "TWD" | "USD" | "JPY";
+  channel: "MOBILE_APP" | "QR_CODE" | "API_SUBSCRIPTION";
+  createdAt: string;
+}
+
+export function formatAmount(amountMinorUnits: number, currency: string): string {
+  const divisor = currency === "TWD" || currency === "JPY" ? 1 : 100;
+  return new Intl.NumberFormat("zh-TW", {
+    style: "currency",
+    currency,
+  }).format(amountMinorUnits / divisor);
+}
+```
+
+<Callout type="warning" title="工程開發鐵則：金額絕對不要用浮點數計算">
+
+在金融系統中，`0.1 + 0.2 === 0.30000000000000004` 是致命的精度災難。實務上會使用 **最小幣別整數（Minor Units）** 或 `Decimal` 高精度十進位型別來處理每一分錢。
+
+</Callout>
+
+## 隨堂小測驗
+
+<Quiz
+  id="fintech-q1"
+  question="在現代金融科技系統設計中，為什麼金額通常建議以「整數（最小貨幣單位）」或 Decimal 儲存，而不是直接使用一般浮點數（float）？"
+  options={[
+    "因為資料庫不支援小數點欄位",
+    "避免二進位浮點數運算產生精度誤差（例如 0.1 + 0.2 不等於 0.3），確保帳務平衡",
+    "因為整數在網路傳輸時會自動加密",
+    "只有區塊鏈才支援小數點計算"
+  ]}
+  correctIndex={1}
+  explanation="二進位浮點數（IEEE 754）無法精確表示部分十進位小數（如 0.1），長期累積會導致對帳不平。金融核心系統一律採用最小幣別整數或十進位高精度套件（Decimal / BigDecimal）。"
+/>

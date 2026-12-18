@@ -1,0 +1,29 @@
+{
+  "slug": "fintech-foundations",
+  "title": "金融科技核心基礎：從傳統銀行到開放金融",
+  "description": "全面拆解 FinTech 四大支柱（ABCD）、數位支付清算架構與 Open Banking API 生態系，建立完整的金融科技底層認知。",
+  "level": "入門必修",
+  "estimatedHours": 2.5,
+  "tags": ["FinTech 概論", "數位支付", "Open Banking", "金融基礎"],
+  "accentColor": "emerald",
+  "lessons": [
+    {
+      "slug": "01-what-is-fintech",
+      "title": "什麼是金融科技（FinTech）？ABCD 四大技術支柱",
+      "durationMinutes": 20,
+      "summary": "認識 FinTech 如何從傳統金融中介走向去中心化與場景化服務，並掌握 AI、Blockchain、Cloud 與 Data 的核心分工。"
+    },
+    {
+      "slug": "02-digital-payments-clearing",
+      "title": "數位支付、清算與結算的底層邏輯",
+      "durationMinutes": 30,
+      "summary": "搞懂刷卡或掃碼付款的瞬間，資金與資訊如何在收單機構、清算中心與發卡行之間流轉，並比較第三方支付與電子支付差異。"
+    },
+    {
+      "slug": "03-open-banking-api",
+      "title": "開放銀行（Open Banking）與金融 API 經濟",
+      "durationMinutes": 25,
+      "summary": "解析銀行如何透過 RESTful API 與 OAuth 2.0 安全地開放帳戶與交易數據，並了解台灣開放銀行的三階段發展架構。"
+    }
+  ]
+}

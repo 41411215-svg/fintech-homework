@@ -1,0 +1,80 @@
+---
+title: "AI 信用評分、反洗錢（AML）與智能理財"
+description: "探索機器學習如何改善傳統徵信限制、降低洗錢誤報率（False Positive），並理解智能投顧的再平衡策略。"
+order: 2
+---
+
+## 替代性資料（Alternative Data）與 AI 徵信
+
+傳統銀行評估貸款時，高度依賴「聯徵紀錄、薪轉證明、不動產擔保」。但許多年輕人、自由工作者或新創微企沒有完整信用歷史（Thin-file），容易被傳統規則拒於門外。
+
+AI 信用評分模型會納入經授權的**替代性資料**：
+- 電信帳單按時繳款紀錄
+- 電商平台經營穩定度與退貨率
+- 數位帳戶現金流波動度
+
+<Callout type="info" title="AI 模型的合規門檻：可解釋性（XAI）">
+
+在金融業，模型不是準就好。如果 AI 拒絕了一個人的貸款申請，法規通常要求金融機構能回答「為什麼被拒？」。因此實務上常結合 **SHAP** 或 **LIME** 等可解釋 AI 技術，輸出具體影響評分的關鍵特徵。
+
+</Callout>
+
+## 反洗錢（AML）：從死板規則走向圖神經網路
+
+傳統的規則引擎（Rule-based）會寫死條件，例如：「單筆超過 50 萬」或「一日內連續跨行轉帳超過 10 次就警示」。這造成高達 **90% 以上都是誤報（False Positives）**，耗費大量合規人員時間。
+
+現代 FinTech 採用 **圖神經網路（GNN, Graph Neural Network）** 來分析帳戶之間的金流拓樸結構：
+- 辨識「人頭帳戶集團」的星狀匯聚與分散洗錢路徑
+- 結合行為生物特徵（登入裝置、操作節奏）偵測盜刷與詐騙
+
+```typescript
+interface TransactionRiskInput {
+  amountTwd: number;
+  avg30DayAmountTwd: number;
+  isNewDevice: boolean;
+  nightTimeHour: boolean; // 00:00 ~ 05:00
+}
+
+export function computeSimpleRiskScore(tx: TransactionRiskInput): {
+  score: number;
+  action: "APPROVE" | "STEP_UP_AUTH" | "HOLD";
+} {
+  let score = 0;
+  if (tx.amountTwd > tx.avg30DayAmountTwd * 5) score += 45;
+  if (tx.isNewDevice) score += 30;
+  if (tx.nightTimeHour) score += 15;
+
+  if (score >= 70) return { score, action: "HOLD" };
+  if (score >= 40) return { score, action: "STEP_UP_AUTH" };
+  return { score, action: "APPROVE" };
+}
+```
+
+## 智能理財（Robo-Advisor）如何運作？
+
+智能理財以 **現代投資組合理論（MPT）** 為基礎，根據使用者的風險承受度與投資年限，自動配置低成本的 ETF 組合，並執行兩項關鍵自動化作業：
+1. **動態再平衡（Rebalancing）**：當股市大漲導致股票比重從 60% 偏離至 70%，系統自動逢高減碼、逢低買入債券，嚴格執行紀律。
+2. **稅務虧損收割（Tax-Loss Harvesting）**：在部分稅制國家自動賣出帳面虧損資產抵稅，並買入高度相關但不完全相同的替代標的。
+
+試著用下方的互動試算器，體驗「長期紀律投入」與「手續費/報酬率差距」對資產累積的影響：
+
+<CompoundCalculator
+  title="智能理財長期紀律定投試算"
+  defaultPrincipal={50000}
+  defaultMonthly={8000}
+  defaultRate={7}
+  defaultYears={15}
+/>
+
+<Quiz
+  id="bc-q2"
+  question="為什麼銀行在導入 AI 信用評分或拒貸模型時，特別重視「可解釋性 AI（XAI）」？"
+  options={[
+    "為了讓模型的訓練速度更快",
+    "金融監理與消費者保護要求機構能說明核貸或拒貸的具體原因，並避免隱性演算法歧視",
+    "因為只有可解釋模型才能在雲端執行",
+    "為了把模型原始碼直接公開在官網上"
+  ]}
+  correctIndex={1}
+  explanation="金融業屬於高度受監理產業，機構必須能向主管機關與客戶解釋決策依據，並確保模型沒有因性別、地區等受保護特徵產生不公平歧視。"
+/>

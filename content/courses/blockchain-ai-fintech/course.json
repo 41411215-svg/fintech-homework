@@ -1,0 +1,29 @@
+{
+  "slug": "blockchain-ai-fintech",
+  "title": "區塊鏈、穩定幣與 AI 智能風控實務",
+  "description": "深入探討分散式帳本如何重塑跨境支付、央行數位貨幣（CBDC）設計，以及 AI 如何應用於反洗錢（AML）與智能理財。",
+  "level": "進階專題",
+  "estimatedHours": 2.0,
+  "tags": ["區塊鏈", "穩定幣", "AI 風控", "RegTech"],
+  "accentColor": "indigo",
+  "lessons": [
+    {
+      "slug": "01-blockchain-stablecoins",
+      "title": "分散式帳本、CBDC 與穩定幣運作原理",
+      "durationMinutes": 25,
+      "summary": "理解公有鏈與聯盟鏈在金融結算上的權衡，並解析法幣儲備型穩定幣與央行數位貨幣（CBDC）的關鍵差異。"
+    },
+    {
+      "slug": "02-robo-advisor-ai-risk",
+      "title": "AI 信用評分、反洗錢（AML）與智能理財",
+      "durationMinutes": 30,
+      "summary": "了解機器學習如何偵測異常洗錢交易、建構替代性資料徵信模型，以及自動化資產再平衡背後的投資組合理論。"
+    },
+    {
+      "slug": "03-regtech-cybersecurity",
+      "title": "監理科技（RegTech）、FIDO 與金融資安",
+      "durationMinutes": 20,
+      "summary": "認識 eKYC 遠距身分驗證、FIDO 無密碼標準與金融資安零信任架構，看懂合規如何轉化為金融競爭力。"
+    }
+  ]
+}

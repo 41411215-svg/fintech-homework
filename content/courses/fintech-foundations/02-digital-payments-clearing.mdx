@@ -1,0 +1,78 @@
+---
+title: "數位支付、清算與結算的底層邏輯"
+description: "拆解一筆刷卡或掃碼交易背後的授權、清算、結算三部曲，並比較台灣第三方支付與電子支付的監理差異。"
+order: 2
+---
+
+## 交易完成的瞬間，錢真的馬上到商家口袋了嗎？
+
+當你用手機掃碼買了一杯 80 元的咖啡，螢幕立刻顯示「付款成功」。但在金融系統底層，**資訊流（通知成功）** 與 **資金流（實際撥款）** 其實是分開進行的，這中間包含三個階段：
+
+1. **授權（Authorization）**：即時發生（約 1～2 秒）。發卡機構檢查你的餘額或信用額度是否足夠，並「圈存」這筆金額。
+2. **清算（Clearing）**：通常在每日批次執行。收單機構與發卡行透過清算中心（如財金資訊公司、Visa/Mastercard）交換帳務明細並計算淨額（Netting）。
+3. **結算（Settlement）**：實際的資金劃撥，通常為 `T+1` 或 `T+2` 個營業日，扣掉手續費（MDR）後正式入帳商家銀行帳戶。
+
+<Callout type="tip" title="什麼是「軋差清算（Netting）」？">
+
+如果 A 銀行今天要付給 B 銀行 100 億，而 B 銀行同時要付給 A 銀行 98 億，雙方不需要搬運 198 億現金，只要在清算日結算 **2 億元的淨差額**即可，這大幅降低了金融體系的流動性需求。
+
+</Callout>
+
+## 台灣支付監理分級：第三方支付 vs. 電子支付
+
+在台灣的金融科技實務中，這兩者的牌照門檻與業務權限差異極大：
+
+| 比較項目 | 第三方支付服務業 | 電子支付機構（電支） |
+| :--- | :--- | :--- |
+| **主管機關** | 數位發展部 | 金管會（銀行局） |
+| **核心業務** | 僅限「代理收付實質交易款項」 | 代理收付、**儲值（電子錢包）**、**國內外小額匯兌** |
+| **能否跨帳戶轉帳** | 不可（必須有真實商品/服務買賣） | 可以（例如帳戶間轉帳、分帳功能） |
+| **代表業者** | 綠界、藍新、LINE Pay（早期架構） | 街口支付、全支付、一卡通 iPASS MONEY、悠遊付 |
+
+## 互動試算：手續費與複利效果模擬器
+
+在評估支付通路成本（如刷卡手續費率 2%～3%）或數位理財平台（如零錢投資）長期累積差異時，微小的費率差距在時間拉長後會被明顯放大。你可以直接調整下方參數親自測試：
+
+<CompoundCalculator
+  title="FinTech 複利與費率影響試算器"
+  defaultPrincipal={100000}
+  defaultMonthly={5000}
+  defaultRate={6}
+  defaultYears={10}
+/>
+
+## 實作範例：計算商戶實拿淨額與手續費分潤
+
+以下示範支付閘道器在清算時，如何精確計算手續費（四捨五入至整數元）並得出商戶實拿金額：
+
+```typescript
+interface ClearingInput {
+  grossAmountTwd: number; // 交易總額（新台幣元）
+  mdrRateBps: number;     // 商戶手續費率（以基點 bps 表示，250 bps = 2.50%）
+}
+
+export function calculateMerchantPayout({ grossAmountTwd, mdrRateBps }: ClearingInput) {
+  // 1% = 100 bps，先乘後除避免浮點數誤差
+  const feeTwd = Math.round((grossAmountTwd * mdrRateBps) / 10000);
+  const netPayoutTwd = grossAmountTwd - feeTwd;
+
+  return {
+    grossAmountTwd,
+    feeTwd,
+    netPayoutTwd,
+  };
+}
+```
+
+<Quiz
+  id="fintech-q2"
+  question="當顧客完成信用卡付款、POS 機印出簽單的當下，實際上完成的是哪一個階段？"
+  options={[
+    "資金結算（Settlement），錢已經正式匯入商家銀行帳戶",
+    "即時授權（Authorization），發卡行確認額度並圈存該筆款項",
+    "年度審計（Auditing）",
+    "跨行軋差（Netting）完成"
+  ]}
+  correctIndex={1}
+  explanation="刷卡當下完成的是「授權」，發卡行會先行圈存額度並回覆授權碼；真正的資金交割需待後續批次清算與結算（常見為 T+1 或 T+2）才會入帳。"
+/>
